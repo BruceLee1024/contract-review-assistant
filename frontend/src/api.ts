@@ -1,4 +1,4 @@
-import type { Finding, Report, ReviewDocument, ReviewTask } from './types'
+import type { Finding, KnowledgeSource, Report, ReviewDocument, ReviewRule, ReviewRuleUpdate, ReviewTask, ReviewTaskCreate } from './types'
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://127.0.0.1:8000'
 
@@ -11,16 +11,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>
 }
 
-export async function createTask(): Promise<ReviewTask> {
+export async function listTasks(): Promise<ReviewTask[]> {
+  return request<ReviewTask[]>('/review-tasks')
+}
+
+export async function createTask(payload: ReviewTaskCreate): Promise<ReviewTask> {
   return request<ReviewTask>('/review-tasks', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      project_name: '城投道路改造项目',
-      contract_type: '施工合同',
-      review_stance: '甲方审查',
-      created_by: '合约部',
-    }),
+    body: JSON.stringify(payload),
   })
 }
 
@@ -66,6 +65,42 @@ export async function runPipeline(taskId: string): Promise<Finding[]> {
   return request<Finding[]>(`/review-tasks/${taskId}/findings`)
 }
 
+export async function listFindings(taskId: string): Promise<Finding[]> {
+  return request<Finding[]>(`/review-tasks/${taskId}/findings`)
+}
+
 export async function createReport(taskId: string): Promise<Report> {
   return request<Report>(`/review-tasks/${taskId}/reports`, { method: 'POST' })
+}
+
+export async function listReports(taskId: string): Promise<Report[]> {
+  return request<Report[]>(`/review-tasks/${taskId}/reports`)
+}
+
+export async function reviewFinding(findingId: string, reviewStatus: string, reviewerComment: string): Promise<Finding> {
+  return request<Finding>(`/findings/${findingId}/review`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ review_status: reviewStatus, reviewer_comment: reviewerComment }),
+  })
+}
+
+export async function listKnowledgeSources(): Promise<KnowledgeSource[]> {
+  return request<KnowledgeSource[]>('/knowledge-sources')
+}
+
+export async function listReviewRules(): Promise<ReviewRule[]> {
+  return request<ReviewRule[]>('/review-rules')
+}
+
+export async function listAdminReviewRules(): Promise<ReviewRule[]> {
+  return request<ReviewRule[]>('/admin/review-rules')
+}
+
+export async function updateAdminReviewRule(ruleId: string, payload: ReviewRuleUpdate): Promise<ReviewRule> {
+  return request<ReviewRule>(`/admin/review-rules/${ruleId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
 }

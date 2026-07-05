@@ -105,11 +105,54 @@ class KnowledgeCitation(BaseModel):
 class ReviewRule(BaseModel):
     id: str
     name: str
+    category: str = "经营风险"
     contract_types: List[str]
+    review_stances: List[str] = Field(default_factory=list)
     severity: str
     risk_type: str
     basis_query: str
     suggestion_template: str
+    enabled: bool = True
+    rule_type: str = "parameterized"
+    runtime_parameters: Dict[str, Any] = Field(default_factory=dict)
+    status: str = "published"
+    version: str = "v1"
+    updated_by: str = "system"
+
+
+class ReviewRuleCreate(BaseModel):
+    id: str
+    name: str
+    category: str = "经营风险"
+    contract_types: List[str]
+    review_stances: List[str] = Field(default_factory=list)
+    severity: str
+    risk_type: str
+    basis_query: str
+    suggestion_template: str
+    enabled: bool = True
+    rule_type: str = "parameterized"
+    runtime_parameters: Dict[str, Any] = Field(default_factory=dict)
+    status: str = "draft"
+    version: str = "v1"
+    updated_by: str = "admin"
+
+
+class ReviewRuleUpdate(BaseModel):
+    name: Optional[str] = None
+    category: Optional[str] = None
+    contract_types: Optional[List[str]] = None
+    review_stances: Optional[List[str]] = None
+    severity: Optional[str] = None
+    risk_type: Optional[str] = None
+    basis_query: Optional[str] = None
+    suggestion_template: Optional[str] = None
+    enabled: Optional[bool] = None
+    rule_type: Optional[str] = None
+    runtime_parameters: Optional[Dict[str, Any]] = None
+    status: Optional[str] = None
+    version: Optional[str] = None
+    updated_by: Optional[str] = None
 
 
 class ReviewFinding(BaseModel):

@@ -7,3 +7,4 @@ frontend/dist/
 work/
 .playwright-cli/
 logs/
+data/

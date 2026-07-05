@@ -6,6 +6,18 @@ from app.models import DocumentChunk, ExtractedClause, ExtractedField
 
 FIELD_PATTERNS = [
     (
+        "owner_party",
+        "发包人/采购人",
+        "text",
+        re.compile(r"(?:发包人|采购人|甲方)[:：为是\s]*([^，,；。\n]{2,40})"),
+    ),
+    (
+        "contractor_party",
+        "承包人/供应商",
+        "text",
+        re.compile(r"(?:承包人|供应商|乙方|中标人)[:：为是\s]*([^，,；。\n]{2,40})"),
+    ),
+    (
         "progress_payment_ratio",
         "进度款支付比例",
         "percent",
@@ -34,6 +46,18 @@ FIELD_PATTERNS = [
         "合同金额",
         "money",
         re.compile(r"(?:合同金额|合同价款|签约合同价)[\s\S]{0,120}?([0-9,.]+)\s*(?:万元|元)"),
+    ),
+    (
+        "project_scope",
+        "工程/采购范围",
+        "text",
+        re.compile(r"(?:工程范围|承包范围|采购范围)[：:\s]*([^。；\n]{4,120})"),
+    ),
+    (
+        "duration_days",
+        "合同工期",
+        "days",
+        re.compile(r"(?:合同工期|工期)[\s\S]{0,120}?(\d{1,4})\s*(?:日历天|天|日)"),
     ),
     (
         "tax_rate",
@@ -77,7 +101,8 @@ def _append_field_matches(
     search_text: str,
 ) -> None:
     for name, label, value_type, pattern in FIELD_PATTERNS:
-        if name in seen:
+        seen_key = (chunk.document_id, name)
+        if seen_key in seen:
             continue
         match = pattern.search(search_text)
         if match:
@@ -91,7 +116,7 @@ def _append_field_matches(
                     evidence=chunk,
                 )
             )
-            seen.add(name)
+            seen.add(seen_key)
 
 
 def identify_clauses(chunks: List[DocumentChunk], task_id: str = "") -> List[ExtractedClause]:

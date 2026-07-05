@@ -1,12 +1,112 @@
+import re
 from typing import Dict, List, Optional
 
-from app.models import DocumentChunk, ExtractedClause, ExtractedField, KnowledgeCitation, ReviewFinding
+from app.models import (
+    Document,
+    DocumentChunk,
+    ExtractedClause,
+    ExtractedField,
+    KnowledgeCitation,
+    ReviewFinding,
+    ReviewRule,
+)
 from app.services.extraction import best_chunk_for_keywords
 from app.services.knowledge import HybridKnowledgeIndex
 
 
+COMMON_CONTRACTS = ["施工合同", "专业分包合同", "材料设备采购合同"]
+COMMON_STANCES = ["甲方审查", "乙方审查", "集团管控"]
+
+REVIEW_RULES = [
+    ReviewRule(
+        id="progress-payment-ratio",
+        name="进度款支付比例审查",
+        category="经营风险",
+        contract_types=COMMON_CONTRACTS,
+        review_stances=COMMON_STANCES,
+        severity="orange",
+        risk_type="回款风险 / 合规关注",
+        basis_query="进度款 支付比例 80% 财建〔2022〕183号",
+        suggestion_template="建议将进度款比例调整至不低于已完工程价款的80%。",
+    ),
+    ReviewRule(
+        id="retention-ratio",
+        name="质量保证金比例审查",
+        category="经营风险",
+        contract_types=COMMON_CONTRACTS,
+        review_stances=COMMON_STANCES,
+        severity="orange",
+        risk_type="资金占用风险",
+        basis_query="质量保证金 3% 财建〔2022〕183号",
+        suggestion_template="建议将质量保证金比例调整至不超过3%，并明确保函替代方式。",
+    ),
+    ReviewRule(
+        id="labor-fee-cycle",
+        name="人工费用拨付周期审查",
+        category="合规问题",
+        contract_types=COMMON_CONTRACTS,
+        review_stances=COMMON_STANCES,
+        severity="red",
+        risk_type="农民工工资支付合规",
+        basis_query="人工费用 拨付周期 不得超过 1个月 保障农民工工资支付条例",
+        suggestion_template="建议将人工费用拨付周期调整为不超过1个月。",
+    ),
+    ReviewRule(
+        id="settlement-deadline",
+        name="结算审核期限审查",
+        category="经营风险",
+        contract_types=COMMON_CONTRACTS,
+        review_stances=COMMON_STANCES,
+        severity="orange",
+        risk_type="结算风险",
+        basis_query="结算审核期限 逾期视为认可 过程结算",
+        suggestion_template="建议明确审核期限、异议期限和逾期处理规则。",
+    ),
+    ReviewRule(
+        id="subject-consistency",
+        name="合同主体一致性审查",
+        category="合规问题",
+        contract_types=COMMON_CONTRACTS,
+        review_stances=COMMON_STANCES,
+        severity="red",
+        risk_type="招采一致性",
+        basis_query="招标投标法 实质性内容 中标结果 合同主体",
+        suggestion_template="建议核对招采文件、中标通知书和合同签约主体。",
+    ),
+    ReviewRule(
+        id="amount-scope-consistency",
+        name="金额范围工期一致性审查",
+        category="合规问题",
+        contract_types=COMMON_CONTRACTS,
+        review_stances=COMMON_STANCES,
+        severity="red",
+        risk_type="国资与招采一致性",
+        basis_query="招标投标法 合同 金额 范围 工期 实质性条款",
+        suggestion_template="建议核对金额、范围、工期和实质性条款。",
+    ),
+    ReviewRule(
+        id="template-deviation",
+        name="合同范本偏离审查",
+        category="经营风险",
+        contract_types=COMMON_CONTRACTS,
+        review_stances=COMMON_STANCES,
+        severity="yellow",
+        risk_type="范本偏离",
+        basis_query="合同范本 关键条款 偏离",
+        suggestion_template="建议与合同范本逐条核对支付、质保、违约、变更索赔条款。",
+    ),
+]
+
+
 def _field_map(fields: List[ExtractedField]) -> Dict[str, ExtractedField]:
     return {field.name: field for field in fields}
+
+
+def _rule(rule_id: str) -> ReviewRule:
+    for rule in REVIEW_RULES:
+        if rule.id == rule_id:
+            return rule
+    raise KeyError(rule_id)
 
 
 def _location(chunk: Optional[DocumentChunk]) -> str:
@@ -66,15 +166,25 @@ def run_review_rules(
     contract_type: str,
     review_stance: str,
     task_id: str = "",
+    documents: Optional[List[Document]] = None,
+    review_rules: Optional[List[ReviewRule]] = None,
 ) -> List[ReviewFinding]:
     field_by_name = _field_map(fields)
     chunks = [clause.evidence for clause in clauses]
     for field in fields:
         chunks.append(field.evidence)
     findings: List[ReviewFinding] = []
+    configured_rules = review_rules or REVIEW_RULES
+    rule_by_id = {rule.id: rule for rule in configured_rules}
+    disabled_rule_ids = {
+        rule.id for rule in configured_rules if not rule.enabled or rule.status != "published"
+    }
+
+    def configured_rule(rule_id: str) -> ReviewRule:
+        return rule_by_id.get(rule_id) or _rule(rule_id)
 
     progress = field_by_name.get("progress_payment_ratio")
-    progress_citations = knowledge_index.search("进度款 支付比例 80% 财建〔2022〕183号", contract_type, review_stance)
+    progress_citations = knowledge_index.search(configured_rule("progress-payment-ratio").basis_query, contract_type, review_stance)
     if progress and _to_float(progress.value) < 80:
         findings.append(
             _finding(
@@ -109,7 +219,7 @@ def run_review_rules(
         )
 
     retention = field_by_name.get("retention_ratio")
-    retention_citations = knowledge_index.search("质量保证金 3% 财建〔2022〕183号", contract_type, review_stance)
+    retention_citations = knowledge_index.search(configured_rule("retention-ratio").basis_query, contract_type, review_stance)
     if retention and _to_float(retention.value) > 3:
         findings.append(
             _finding(
@@ -144,7 +254,7 @@ def run_review_rules(
         )
 
     labor = field_by_name.get("labor_fee_cycle_months")
-    labor_citations = knowledge_index.search("人工费用 拨付周期 不得超过 1个月 保障农民工工资支付条例", contract_type, review_stance)
+    labor_citations = knowledge_index.search(configured_rule("labor-fee-cycle").basis_query, contract_type, review_stance)
     if labor and _to_float(labor.value) > 1:
         findings.append(
             _finding(
@@ -177,7 +287,7 @@ def run_review_rules(
         )
 
     settlement = field_by_name.get("settlement_deadline_days")
-    settlement_citations = knowledge_index.search("结算审核期限 逾期视为认可 过程结算", contract_type, review_stance)
+    settlement_citations = knowledge_index.search(configured_rule("settlement-deadline").basis_query, contract_type, review_stance)
     if settlement and _to_float(settlement.value) > 90:
         findings.append(
             _finding(
@@ -259,29 +369,138 @@ def run_review_rules(
         knowledge_index.search("保函 替代 现金保证金 履约担保 质量保证金", contract_type, review_stance),
         task_id,
     )
-    _append_missing_basis_rule(
+    _append_material_comparison_findings(
         findings,
-        "subject-consistency",
-        "合同主体一致性需与招采材料核对",
-        "合规问题",
-        "招采一致性",
-        "red",
-        "当前任务未上传或未结构化中标通知书、投标文件等外部依据，合同主体一致性需要人工核对。",
-        "建议上传中标通知书、投标文件、内部审批单，并核对签约主体、授权代表和印章主体。",
+        fields,
+        documents or [],
+        knowledge_index,
+        contract_type,
+        review_stance,
         task_id,
+        configured_rule,
     )
-    _append_missing_basis_rule(
-        findings,
-        "amount-scope-consistency",
-        "金额与工程范围需与招采结果核对",
-        "合规问题",
-        "国资与招采一致性",
-        "red",
-        "当前任务尚未形成招采结果与合同金额、范围的自动比对，存在实质性背离需复核。",
-        "建议补充招标文件、中标通知书、投标报价和审批资料，核对金额、范围、工期和实质性条款。",
-        task_id,
-    )
-    return findings
+    return [finding for finding in findings if finding.rule_id not in disabled_rule_ids]
+
+
+def _append_material_comparison_findings(
+    findings: List[ReviewFinding],
+    fields: List[ExtractedField],
+    documents: List[Document],
+    knowledge_index: HybridKnowledgeIndex,
+    contract_type: str,
+    review_stance: str,
+    task_id: str,
+    configured_rule,
+) -> None:
+    document_type_by_id = {document.id: document.document_type for document in documents}
+    by_type: Dict[str, Dict[str, ExtractedField]] = {}
+    for field in fields:
+        doc_type = document_type_by_id.get(field.evidence.document_id, "未知材料")
+        by_type.setdefault(doc_type, {})[field.name] = field
+
+    contract_fields = by_type.get("合同正文", {})
+    procurement_types = ["招标文件", "投标文件", "中标通知书"]
+    uploaded_procurement = [doc_type for doc_type in procurement_types if doc_type in by_type]
+    subject_citations = knowledge_index.search(configured_rule("subject-consistency").basis_query, contract_type, review_stance)
+    amount_citations = knowledge_index.search(configured_rule("amount-scope-consistency").basis_query, contract_type, review_stance)
+
+    if not uploaded_procurement:
+        _append_missing_basis_rule(
+            findings,
+            "subject-consistency",
+            "合同主体一致性需补充招采材料复核",
+            "合规问题",
+            "招采一致性",
+            "yellow",
+            "当前任务缺少招标文件、投标文件或中标通知书，系统无法自动核对签约主体与中标主体。",
+            "建议上传招标文件、投标文件、中标通知书或内部审批单后复核签约主体、授权代表和印章主体。",
+            task_id,
+        )
+        _append_missing_basis_rule(
+            findings,
+            "amount-scope-consistency",
+            "金额、范围与工期需补充招采材料复核",
+            "合规问题",
+            "国资与招采一致性",
+            "yellow",
+            "当前任务缺少招采结果材料，无法自动核对合同金额、工程范围和工期是否背离实质性条款。",
+            "建议补充招标文件、中标通知书、投标报价和审批资料后核对金额、范围、工期。",
+            task_id,
+        )
+    else:
+        subject_mismatch = _first_mismatch(contract_fields, by_type, uploaded_procurement, ["owner_party", "contractor_party"])
+        if subject_mismatch:
+            field, other_type, other_field = subject_mismatch
+            findings.append(
+                _finding(
+                    "subject-consistency",
+                    "合同主体与%s不一致" % other_type,
+                    "合规问题",
+                    "招采一致性",
+                    "red",
+                    field.evidence,
+                    subject_citations,
+                    "合同正文识别为“%s”，%s识别为“%s”，存在主体信息不一致风险。" % (field.value, other_type, other_field.value),
+                    "建议以中标结果、授权审批和盖章主体为准，修正签约主体或补充审批说明。",
+                    task_id,
+                )
+            )
+        amount_mismatch = _first_mismatch(
+            contract_fields,
+            by_type,
+            uploaded_procurement,
+            ["contract_amount", "project_scope", "duration_days"],
+        )
+        if amount_mismatch:
+            field, other_type, other_field = amount_mismatch
+            findings.append(
+                _finding(
+                    "amount-scope-consistency",
+                    "合同%s与%s不一致" % (field.label, other_type),
+                    "合规问题",
+                    "国资与招采一致性",
+                    "red",
+                    field.evidence,
+                    amount_citations,
+                    "合同正文识别为“%s”，%s识别为“%s”，可能背离招采实质性内容。" % (field.value, other_type, other_field.value),
+                    "建议核对招标文件、投标文件、中标通知书和审批资料，必要时修正合同或补充审批说明。",
+                    task_id,
+                )
+            )
+
+    if "合同范本" not in by_type:
+        _append_missing_basis_rule(
+            findings,
+            "template-deviation",
+            "关键条款需与合同范本比对",
+            "经营风险",
+            "范本偏离",
+            "yellow",
+            "当前任务未上传合同范本，无法自动比对支付、质保、违约、变更索赔等关键条款偏离。",
+            "建议上传企业合同范本或项目标准文本，形成条款差异清单。",
+            task_id,
+        )
+
+
+def _first_mismatch(
+    contract_fields: Dict[str, ExtractedField],
+    fields_by_type: Dict[str, Dict[str, ExtractedField]],
+    candidate_types: List[str],
+    names: List[str],
+):
+    for name in names:
+        field = contract_fields.get(name)
+        if not field:
+            continue
+        for doc_type in candidate_types:
+            other = fields_by_type.get(doc_type, {}).get(name)
+            if other and _normalize_compare_value(field.value) != _normalize_compare_value(other.value):
+                return field, doc_type, other
+    return None
+
+
+def _normalize_compare_value(value: str) -> str:
+    return re.sub(r"[\s,，。；;:：人民币元万元（）()《》\"']", "", value).lower()
 
 
 def _append_clause_presence_rule(

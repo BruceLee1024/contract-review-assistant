@@ -57,9 +57,28 @@ def build_report(task: ReviewTask, findings: List[ReviewFinding], documents: Opt
                     "   - 说明：%s" % finding.risk_explanation,
                     "   - 建议：%s" % finding.recommendation,
                     "   - 复核状态：%s" % finding.review_status,
+                    "   - 复核意见：%s" % (finding.reviewer_comment or "暂无"),
                 ]
             )
         lines.append("")
+    lines.append("## 多材料差异清单")
+    diff_findings = [
+        finding
+        for finding in findings
+        if finding.rule_id in {"subject-consistency", "amount-scope-consistency", "template-deviation"}
+    ]
+    if not diff_findings:
+        lines.append("暂无。")
+    for finding in diff_findings:
+        lines.append("- %s：%s；建议：%s" % (finding.title, finding.risk_explanation, finding.recommendation))
+    lines.append("")
+    lines.append("## 人工复核意见")
+    reviewed_findings = [finding for finding in findings if finding.review_status != "pending" or finding.reviewer_comment]
+    if not reviewed_findings:
+        lines.append("暂无人工复核意见。")
+    for finding in reviewed_findings:
+        lines.append("- %s：%s；%s" % (finding.title, finding.review_status, finding.reviewer_comment or "未填写意见"))
+    lines.append("")
     lines.append("## 修改建议清单")
     for finding in findings:
         lines.append("- %s：%s" % (finding.title, finding.recommendation))

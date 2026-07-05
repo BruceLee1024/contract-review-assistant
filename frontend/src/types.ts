@@ -9,6 +9,13 @@ export type ReviewTask = {
   status: string
 }
 
+export type ReviewTaskCreate = {
+  project_name: string
+  contract_type: string
+  review_stance: string
+  created_by: string
+}
+
 export type ReviewDocument = {
   id: string
   task_id: string
@@ -46,7 +53,11 @@ export type Finding = {
   basis: string
   risk_explanation: string
   recommendation: string
+  citations?: KnowledgeCitation[]
+  evidence?: DocumentChunk | null
+  requires_human_review?: boolean
   review_status: string
+  reviewer_comment?: string
 }
 
 export type Report = {
@@ -54,3 +65,74 @@ export type Report = {
   title: string
   content: string
 }
+
+export type DocumentChunk = {
+  id: string
+  document_id: string
+  sequence: number
+  page?: number | null
+  start_page?: number | null
+  end_page?: number | null
+  clause_no?: string | null
+  parent_clause_no?: string | null
+  chunk_type: string
+  heading_path: string[]
+  text: string
+  quality_flags: string[]
+}
+
+export type KnowledgeCitation = {
+  source_id: string
+  source_title: string
+  category: string
+  version: string
+  snippet: string
+  score: number
+}
+
+export type KnowledgeSource = {
+  id: string
+  category: string
+  title: string
+  version: string
+  effective: boolean
+  contract_types: string[]
+  review_stances: string[]
+  text: string
+}
+
+export type ReviewRule = {
+  id: string
+  name: string
+  category: string
+  contract_types: string[]
+  review_stances: string[]
+  severity: Severity
+  risk_type: string
+  basis_query: string
+  suggestion_template: string
+  enabled: boolean
+  rule_type: string
+  runtime_parameters: Record<string, string | number | boolean | null>
+  status: string
+  version: string
+  updated_by: string
+}
+
+export type ReviewRuleUpdate = Partial<Pick<
+  ReviewRule,
+  | 'name'
+  | 'category'
+  | 'contract_types'
+  | 'review_stances'
+  | 'severity'
+  | 'risk_type'
+  | 'basis_query'
+  | 'suggestion_template'
+  | 'enabled'
+  | 'rule_type'
+  | 'runtime_parameters'
+  | 'status'
+  | 'version'
+  | 'updated_by'
+>>
