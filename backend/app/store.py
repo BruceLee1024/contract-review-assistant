@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import sqlite3
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional
+from typing import Dict, Iterable, List, Mapping, Optional
 
 from app.models import (
     Document,
@@ -20,15 +22,58 @@ from app.models import (
 
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
-DATA_DIR = ROOT_DIR / "data"
+DEFAULT_DATA_DIR = (ROOT_DIR / "data").resolve()
+
+
+@dataclass(frozen=True)
+class StoreConfig:
+    environment: str
+    data_dir: Path
+    db_path: Path
+    upload_dir: Path
+    allow_reset: bool
+    protected_data_dir: Path
+
+    @classmethod
+    def from_environment(cls, environ: Mapping[str, str], root_dir: Path) -> "StoreConfig":
+        environment = environ.get("CONTRACT_REVIEW_ENV", "development").strip().lower() or "development"
+        default_data_dir = (root_dir / "data").resolve()
+        configured_data_dir = environ.get("CONTRACT_REVIEW_DATA_DIR", "").strip()
+        if environment == "test" and not configured_data_dir:
+            raise RuntimeError("CONTRACT_REVIEW_DATA_DIR is required when CONTRACT_REVIEW_ENV=test")
+        data_dir = Path(configured_data_dir).expanduser().resolve() if configured_data_dir else default_data_dir
+        if environment == "test" and (
+            data_dir == default_data_dir or default_data_dir in data_dir.parents
+        ):
+            raise RuntimeError("Test storage cannot use the default data directory")
+        return cls(
+            environment=environment,
+            data_dir=data_dir,
+            db_path=data_dir / "review.db",
+            upload_dir=data_dir / "uploads",
+            allow_reset=environment == "test",
+            protected_data_dir=default_data_dir,
+        )
+
+
+STORE_CONFIG = StoreConfig.from_environment(os.environ, ROOT_DIR)
+DATA_DIR = STORE_CONFIG.data_dir
 UPLOAD_DIR = DATA_DIR / "uploads"
 DB_PATH = DATA_DIR / "review.db"
 
 
 class PersistentStore:
-    def __init__(self, db_path: Path = DB_PATH, upload_dir: Path = UPLOAD_DIR) -> None:
-        self.db_path = db_path
-        self.upload_dir = upload_dir
+    def __init__(
+        self,
+        db_path: Path = DB_PATH,
+        upload_dir: Path = UPLOAD_DIR,
+        allow_reset: bool = False,
+        protected_data_dir: Path = DEFAULT_DATA_DIR,
+    ) -> None:
+        self.db_path = Path(db_path).resolve()
+        self.upload_dir = Path(upload_dir).resolve()
+        self.allow_reset = allow_reset
+        self.protected_data_dir = Path(protected_data_dir).resolve()
         self.knowledge_sources: List[KnowledgeSource] = seed_knowledge_sources()
         self.tasks: Dict[str, ReviewTask] = {}
         self.documents: Dict[str, Document] = {}
@@ -132,6 +177,7 @@ class PersistentStore:
             self.audit_log = [row["message"] for row in conn.execute("SELECT message FROM audit_log ORDER BY id")]
 
     def reset(self) -> None:
+        self._assert_reset_allowed()
         with self._connect() as conn:
             for table in [
                 "tasks",
@@ -149,6 +195,14 @@ class PersistentStore:
             shutil.rmtree(self.upload_dir)
         self.upload_dir.mkdir(parents=True, exist_ok=True)
         self.reload()
+
+    def _assert_reset_allowed(self) -> None:
+        if not self.allow_reset:
+            raise RuntimeError("PersistentStore.reset() is disabled for this store")
+        if _is_within(self.db_path, self.protected_data_dir) or _is_within(
+            self.upload_dir, self.protected_data_dir
+        ):
+            raise RuntimeError("PersistentStore.reset() cannot modify the protected data directory")
 
     def save_task(self, task: ReviewTask) -> None:
         self.tasks[task.id] = task
@@ -343,4 +397,17 @@ def seed_knowledge_sources() -> List[KnowledgeSource]:
     ]
 
 
-store = PersistentStore()
+def _is_within(path: Path, parent: Path) -> bool:
+    try:
+        path.resolve().relative_to(parent.resolve())
+        return True
+    except ValueError:
+        return False
+
+
+store = PersistentStore(
+    db_path=STORE_CONFIG.db_path,
+    upload_dir=STORE_CONFIG.upload_dir,
+    allow_reset=STORE_CONFIG.allow_reset,
+    protected_data_dir=STORE_CONFIG.protected_data_dir,
+)

@@ -1,14 +1,7 @@
 from fastapi.testclient import TestClient
 
-import pytest
-
 from app.main import app
 from app.store import store
-
-
-@pytest.fixture(autouse=True)
-def reset_store():
-    store.reset()
 
 
 def test_review_task_workflow_from_upload_to_report():
