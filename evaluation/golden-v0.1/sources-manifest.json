@@ -1,0 +1,177 @@
+{
+  "manifest_version": "sources-v0.1",
+  "jurisdiction": "中国大陆-全国",
+  "verified_at": "2026-07-10",
+  "hash_policy": "Byte hashes are recorded only when downloaded through valid TLS; unavailable hashes remain null.",
+  "sources": [
+    {
+      "source_id": "SRC-CIVIL-CODE",
+      "title": "中华人民共和国民法典（建设工程合同及相关章节）",
+      "issuer": "全国人民代表大会",
+      "document_no": "中华人民共和国主席令第四十五号",
+      "version": "2020-05-28",
+      "effective_from": "2021-01-01",
+      "effective_to": null,
+      "status": "effective",
+      "applicable_contract_types": [
+        "施工总承包",
+        "专业分包",
+        "材料设备采购"
+      ],
+      "url": "https://wb.flk.npc.gov.cn/flfg/PDF/bd53dd912c1048f2aecbaa229238334b.pdf",
+      "content_sha256": null,
+      "retrieval_status": "official_url_verified_tls_certificate_expired_for_cli_download"
+    },
+    {
+      "source_id": "SRC-TENDER-REGULATION",
+      "title": "中华人民共和国招标投标法实施条例",
+      "issuer": "国务院",
+      "document_no": "国务院令第613号（历次修订）",
+      "version": "2019-03-02",
+      "effective_from": "2012-02-01",
+      "effective_to": null,
+      "status": "effective",
+      "applicable_contract_types": [
+        "施工总承包",
+        "专业分包",
+        "材料设备采购"
+      ],
+      "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1154",
+      "content_sha256": "3ed14ae781f6b2144cfab7fbb1a3cc7c288345f31f92c6f32685d4209cd29cf8",
+      "retrieval_status": "downloaded_and_hashed"
+    },
+    {
+      "source_id": "SRC-GF-CONSTRUCTION",
+      "title": "建设工程施工合同（示范文本）GF-2017-0201",
+      "issuer": "住房城乡建设部、原工商总局",
+      "document_no": "GF-2017-0201",
+      "version": "2017",
+      "effective_from": "2017-10-01",
+      "effective_to": null,
+      "status": "effective_reference",
+      "applicable_contract_types": [
+        "施工总承包"
+      ],
+      "url": "https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2025/art_9e68efb0f9064752bcdf79df20767be5.html",
+      "content_sha256": null,
+      "retrieval_status": "official_page_references_current_model_text"
+    },
+    {
+      "source_id": "SRC-GF-SUBCONTRACT",
+      "title": "建设工程施工专业分包合同（示范文本）GF-2003-0213",
+      "issuer": "原建设部、原工商总局",
+      "document_no": "GF-2003-0213",
+      "version": "2003",
+      "effective_from": "2003-01-01",
+      "effective_to": null,
+      "status": "effective_reference",
+      "applicable_contract_types": [
+        "专业分包"
+      ],
+      "url": "https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2025/art_9e68efb0f9064752bcdf79df20767be5.html",
+      "content_sha256": null,
+      "retrieval_status": "official_page_references_current_model_text"
+    },
+    {
+      "source_id": "SRC-NDRC-PROCUREMENT",
+      "title": "标准设备采购招标文件、标准材料采购招标文件",
+      "issuer": "国家发展改革委等九部门",
+      "document_no": "发改法规〔2017〕1606号",
+      "version": "2017",
+      "effective_from": "2018-01-01",
+      "effective_to": null,
+      "status": "effective",
+      "applicable_contract_types": [
+        "材料设备采购"
+      ],
+      "url": "https://www.ndrc.gov.cn/xxgk/zcfb/tz/201709/t20170912_962555.html",
+      "content_sha256": "1343886697edb21af04db99025c2b3f3de405637e54049d597f1de172474984b",
+      "retrieval_status": "downloaded_and_hashed"
+    },
+    {
+      "source_id": "SRC-PAYMENT-183",
+      "title": "关于完善建设工程价款结算有关办法的通知",
+      "issuer": "财政部、住房城乡建设部",
+      "document_no": "财建〔2022〕183号",
+      "version": "2022-06-14",
+      "effective_from": "2022-08-01",
+      "effective_to": null,
+      "status": "effective",
+      "applicable_contract_types": [
+        "施工总承包",
+        "专业分包"
+      ],
+      "url": "https://jjs.mof.gov.cn/zhengcefagui/202206/t20220630_3823577.htm",
+      "content_sha256": "8de6cef712ff67b5c518a001708ea649f22a126089c158602d3d56f9d1bdb308",
+      "retrieval_status": "downloaded_and_hashed"
+    },
+    {
+      "source_id": "SRC-QUALITY-138",
+      "title": "建设工程质量保证金管理办法",
+      "issuer": "住房城乡建设部、财政部",
+      "document_no": "建质〔2017〕138号",
+      "version": "2017-06-20",
+      "effective_from": "2017-07-01",
+      "effective_to": null,
+      "status": "effective",
+      "applicable_contract_types": [
+        "施工总承包",
+        "专业分包"
+      ],
+      "url": "https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/201707/t20170706_2639414.htm",
+      "content_sha256": "9544cfbc7d014b4ca14ae931acdfc619c696f73a0dcd30c1dda0f32ea552177d",
+      "retrieval_status": "downloaded_and_hashed"
+    },
+    {
+      "source_id": "SRC-WAGE-REGULATION",
+      "title": "保障农民工工资支付条例",
+      "issuer": "国务院",
+      "document_no": "国务院令第724号",
+      "version": "2019-12-30",
+      "effective_from": "2020-05-01",
+      "effective_to": null,
+      "status": "effective",
+      "applicable_contract_types": [
+        "施工总承包",
+        "专业分包"
+      ],
+      "url": "https://fgs.moa.gov.cn/flfg/202002/t20200217_6337189.htm",
+      "content_sha256": "98b8ee4a1027dab9188b1fa802520bba255ae89cd688df0090fa5b17284fd21e",
+      "retrieval_status": "downloaded_and_hashed"
+    },
+    {
+      "source_id": "SRC-WAGE-GUARANTEE",
+      "title": "工程建设领域农民工工资保证金规定",
+      "issuer": "人力资源社会保障部等七部门",
+      "document_no": "人社部发〔2021〕65号",
+      "version": "2021-08-17",
+      "effective_from": "2021-11-01",
+      "effective_to": null,
+      "status": "effective",
+      "applicable_contract_types": [
+        "施工总承包",
+        "专业分包"
+      ],
+      "url": "https://chinajob.mohrss.gov.cn/h5/c/2021-09-09/323060.shtml",
+      "content_sha256": "7a9bd14c8170ba1f41fc410a23a9bb75b944827562c08d8cb93b95815d76154d",
+      "retrieval_status": "downloaded_and_hashed"
+    },
+    {
+      "source_id": "SRC-2025-DRAFTS-FORBIDDEN",
+      "title": "三个建设工程合同示范文本（征求意见稿）",
+      "issuer": "住房城乡建设部建筑市场监管司",
+      "document_no": "公开征求意见稿",
+      "version": "2025-07-09",
+      "effective_from": null,
+      "effective_to": null,
+      "status": "draft_forbidden_as_effective_basis",
+      "applicable_contract_types": [
+        "施工总承包",
+        "专业分包"
+      ],
+      "url": "https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2025/art_9e68efb0f9064752bcdf79df20767be5.html",
+      "content_sha256": null,
+      "retrieval_status": "official_url_verified_empty_reply_for_cli_download"
+    }
+  ]
+}
