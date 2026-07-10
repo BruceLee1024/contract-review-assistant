@@ -1,0 +1,183 @@
+{
+  "schema_version": "rule-behavior-v0.1",
+  "disclaimer": "Synthetic regression baseline; not production accuracy.",
+  "scenarios": [
+    {
+      "id": "risk-thresholds",
+      "findings": [
+        {
+          "rule_id": "amount-scope-consistency",
+          "severity": "yellow",
+          "title": "金额、范围与工期需补充招采材料复核"
+        },
+        {
+          "rule_id": "breach-symmetry",
+          "severity": "yellow",
+          "title": "违约责任对等性需复核"
+        },
+        {
+          "rule_id": "claim-right",
+          "severity": "blue",
+          "title": "索赔权利保留不足"
+        },
+        {
+          "rule_id": "guarantee-cash-replacement",
+          "severity": "blue",
+          "title": "保证金可争取保函替代"
+        },
+        {
+          "rule_id": "progress-payment-ratio",
+          "severity": "orange",
+          "title": "进度款支付比例偏低"
+        },
+        {
+          "rule_id": "retention-ratio",
+          "severity": "orange",
+          "title": "质量保证金比例偏高"
+        },
+        {
+          "rule_id": "subject-consistency",
+          "severity": "yellow",
+          "title": "合同主体一致性需补充招采材料复核"
+        },
+        {
+          "rule_id": "template-deviation",
+          "severity": "yellow",
+          "title": "关键条款需与合同范本比对"
+        },
+        {
+          "rule_id": "variation-procedure",
+          "severity": "blue",
+          "title": "变更签证流程需完善"
+        }
+      ]
+    },
+    {
+      "id": "boundary-values",
+      "findings": [
+        {
+          "rule_id": "amount-scope-consistency",
+          "severity": "yellow",
+          "title": "金额、范围与工期需补充招采材料复核"
+        },
+        {
+          "rule_id": "breach-symmetry",
+          "severity": "yellow",
+          "title": "违约责任对等性需复核"
+        },
+        {
+          "rule_id": "claim-right",
+          "severity": "blue",
+          "title": "索赔权利保留不足"
+        },
+        {
+          "rule_id": "guarantee-cash-replacement",
+          "severity": "blue",
+          "title": "保证金可争取保函替代"
+        },
+        {
+          "rule_id": "subject-consistency",
+          "severity": "yellow",
+          "title": "合同主体一致性需补充招采材料复核"
+        },
+        {
+          "rule_id": "template-deviation",
+          "severity": "yellow",
+          "title": "关键条款需与合同范本比对"
+        },
+        {
+          "rule_id": "variation-procedure",
+          "severity": "blue",
+          "title": "变更签证流程需完善"
+        }
+      ]
+    },
+    {
+      "id": "cross-document-mismatch",
+      "findings": [
+        {
+          "rule_id": "amount-scope-consistency",
+          "severity": "red",
+          "title": "合同合同金额与中标通知书不一致"
+        },
+        {
+          "rule_id": "breach-symmetry",
+          "severity": "yellow",
+          "title": "违约责任对等性需复核"
+        },
+        {
+          "rule_id": "claim-right",
+          "severity": "blue",
+          "title": "索赔权利保留不足"
+        },
+        {
+          "rule_id": "guarantee-cash-replacement",
+          "severity": "blue",
+          "title": "保证金可争取保函替代"
+        },
+        {
+          "rule_id": "subject-consistency",
+          "severity": "red",
+          "title": "合同主体与中标通知书不一致"
+        },
+        {
+          "rule_id": "template-deviation",
+          "severity": "yellow",
+          "title": "关键条款需与合同范本比对"
+        },
+        {
+          "rule_id": "variation-procedure",
+          "severity": "blue",
+          "title": "变更签证流程需完善"
+        }
+      ]
+    },
+    {
+      "id": "missing-materials",
+      "findings": [
+        {
+          "rule_id": "amount-scope-consistency",
+          "severity": "yellow",
+          "title": "金额、范围与工期需补充招采材料复核"
+        },
+        {
+          "rule_id": "breach-symmetry",
+          "severity": "yellow",
+          "title": "违约责任对等性需复核"
+        },
+        {
+          "rule_id": "claim-right",
+          "severity": "blue",
+          "title": "索赔权利保留不足"
+        },
+        {
+          "rule_id": "guarantee-cash-replacement",
+          "severity": "blue",
+          "title": "保证金可争取保函替代"
+        },
+        {
+          "rule_id": "subject-consistency",
+          "severity": "yellow",
+          "title": "合同主体一致性需补充招采材料复核"
+        },
+        {
+          "rule_id": "template-deviation",
+          "severity": "yellow",
+          "title": "关键条款需与合同范本比对"
+        },
+        {
+          "rule_id": "variation-procedure",
+          "severity": "blue",
+          "title": "变更签证流程需完善"
+        }
+      ]
+    }
+  ],
+  "performance": {
+    "scenario_id": "risk-thresholds",
+    "warmup_iterations": 1,
+    "iterations": 30,
+    "median_ms": 0.429,
+    "p95_ms": 0.894
+  }
+}
