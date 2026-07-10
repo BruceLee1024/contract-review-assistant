@@ -1,0 +1,84 @@
+{
+  "families": [
+    {
+      "family_id": "F01",
+      "split": "dev",
+      "contract_types": [
+        "施工总承包",
+        "专业分包"
+      ]
+    },
+    {
+      "family_id": "F02",
+      "split": "dev",
+      "contract_types": [
+        "施工总承包",
+        "材料设备采购"
+      ]
+    },
+    {
+      "family_id": "F03",
+      "split": "dev",
+      "contract_types": [
+        "施工总承包",
+        "施工总承包"
+      ]
+    },
+    {
+      "family_id": "F04",
+      "split": "dev",
+      "contract_types": [
+        "专业分包",
+        "材料设备采购"
+      ]
+    },
+    {
+      "family_id": "F05",
+      "split": "dev",
+      "contract_types": [
+        "施工总承包",
+        "专业分包"
+      ]
+    },
+    {
+      "family_id": "F06",
+      "split": "dev",
+      "contract_types": [
+        "材料设备采购",
+        "施工总承包"
+      ]
+    },
+    {
+      "family_id": "F07",
+      "split": "validation",
+      "contract_types": [
+        "施工总承包",
+        "专业分包"
+      ]
+    },
+    {
+      "family_id": "F08",
+      "split": "validation",
+      "contract_types": [
+        "材料设备采购",
+        "专业分包"
+      ]
+    },
+    {
+      "family_id": "F09",
+      "split": "test",
+      "contract_types": [
+        "施工总承包",
+        "材料设备采购"
+      ]
+    },
+    {
+      "family_id": "F10",
+      "split": "test",
+      "contract_types": [
+        "材料设备采购",
+        "专业分包"
+      ]
+    }
+  ]
+}

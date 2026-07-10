@@ -1,0 +1,61 @@
+{
+  "manifest_version": "0.1",
+  "dataset_status": "candidate",
+  "generated_at": "2026-07-10",
+  "generator": "@oai/artifact-tool",
+  "output_directory": "outputs/task2-playbook-golden-v0.1",
+  "freeze_blocked_until": [
+    "calibration_completed",
+    "annotator_a_completed",
+    "annotator_b_completed",
+    "all_disagreements_adjudicated",
+    "agreement_thresholds_passed"
+  ],
+  "workbooks": [
+    {
+      "file": "Task2-Calibration.xlsx",
+      "role_id": "CALIBRATION_PANEL",
+      "case_count": 20,
+      "status": "blank_template",
+      "sha256": "c10ab5b581d464fac6a11279a61143f129523b0c44be8080d593e7ad1bf8d22c",
+      "size_bytes": 14516,
+      "sheets": ["Instructions", "Case Queue", "Source Index", "Label Dictionary"]
+    },
+    {
+      "file": "Task2-Annotator-A.xlsx",
+      "role_id": "ANNOTATOR_A",
+      "case_count": 200,
+      "status": "blank_template",
+      "sha256": "bde9783ba57b2acd4c6430dfca0a9a14144f50dfe29c9df94204684ed2c9ed66",
+      "size_bytes": 38628,
+      "sheets": ["Instructions", "Case Queue", "Source Index", "Label Dictionary"]
+    },
+    {
+      "file": "Task2-Annotator-B.xlsx",
+      "role_id": "ANNOTATOR_B",
+      "case_count": 200,
+      "status": "blank_template",
+      "sha256": "3fd84812f66595d0456f1599ef0d63c08898b4231ff6933d9a25d0513fe60625",
+      "size_bytes": 38506,
+      "sheets": ["Instructions", "Case Queue", "Source Index", "Label Dictionary"]
+    },
+    {
+      "file": "Task2-Adjudicator-C.xlsx",
+      "role_id": "ADJUDICATOR_C",
+      "case_count": 0,
+      "status": "waiting_for_ab_disagreements",
+      "sha256": "26b576bbe2fff98f55940164f88ac6eef706572528f121faa7f8863cfb0301d0",
+      "size_bytes": 13154,
+      "sheets": ["Instructions", "Adjudication Queue", "Source Index", "Label Dictionary"]
+    },
+    {
+      "file": "Task2-Annotation-Summary.xlsx",
+      "role_id": "DATASET_STEWARD",
+      "case_count": 200,
+      "status": "candidate_not_frozen",
+      "sha256": "c663d8d1a59484160fc23498298d97881041784829ed453b1219856c8bcb5cea",
+      "size_bytes": 5428,
+      "sheets": ["Status", "File Inventory"]
+    }
+  ]
+}

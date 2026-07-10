@@ -4,11 +4,11 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
+import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from docx import Document as WordDocument
-from PIL import Image, ImageDraw
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.cidfonts import UnicodeCIDFont
 from reportlab.pdfgen import canvas
@@ -62,9 +62,9 @@ SOURCES = [
         "effective_to": None,
         "status": "effective_reference",
         "applicable_contract_types": ["施工总承包"],
-        "url": "https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2025/art_9e68efb0f9064752bcdf79df20767be5.html",
-        "content_sha256": None,
-        "retrieval_status": "official_page_references_current_model_text",
+        "url": "https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8",
+        "content_sha256": "48d8e0a8836350a51b22a69f7f4154e9263dc84c91f0d57b7b0b9fc3fe9f25c6",
+        "retrieval_status": "downloaded_from_official_model_contract_library_and_hashed",
     },
     {
         "source_id": "SRC-GF-SUBCONTRACT",
@@ -72,13 +72,13 @@ SOURCES = [
         "issuer": "原建设部、原工商总局",
         "document_no": "GF-2003-0213",
         "version": "2003",
-        "effective_from": "2003-01-01",
+        "effective_from": "2003-08-13",
         "effective_to": None,
         "status": "effective_reference",
         "applicable_contract_types": ["专业分包"],
-        "url": "https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2025/art_9e68efb0f9064752bcdf79df20767be5.html",
-        "content_sha256": None,
-        "retrieval_status": "official_page_references_current_model_text",
+        "url": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=10584",
+        "content_sha256": "041c7324eb148fa34045e6421e79ce77f867dd3a3305358385e855a3a044afce",
+        "retrieval_status": "downloaded_from_official_policy_database_and_hashed",
     },
     {
         "source_id": "SRC-NDRC-PROCUREMENT",
@@ -202,7 +202,9 @@ RULE_SPECS = [
 ]
 
 
-def rule_contract_types(scope_group: str):
+def rule_contract_types(rule_id: str, scope_group: str):
+    if rule_id in {"PB-COM-005", "PB-COM-007"}:
+        return ["施工总承包", "专业分包"]
     return {
         "common": CONTRACT_TYPES,
         "construction": ["施工总承包"],
@@ -229,23 +231,88 @@ def rule_sources(rule_id: str, scope_group: str):
     return ["SRC-CIVIL-CODE"]
 
 
+RULE_TRIGGERS = {
+    "PB-COM-001": "签约主体名称、统一社会信用代码、资质许可或签署授权缺失、过期、超越权限，或与招采材料不一致。",
+    "PB-COM-002": "承包范围、工作界面、甲供材、临设或排除项未列明，正文与清单、图纸、技术附件对同一边界约定冲突且无优先顺序。",
+    "PB-COM-003": "固定总价、单价或暂定价的组成、暂估价、税费、措施费及可调因素不清，导致同一工作可能重复计价或无价履行。",
+    "PB-COM-004": "含税/不含税口径、税率、发票类型、开票时间或税率变化调整机制缺失，或把非因一方原因产生的全部税务风险单方转嫁。",
+    "PB-COM-005": "国企建设工程进度款比例低于已完工程价款的80%，或付款条件缺少可验证节点、最迟付款日与逾期责任。",
+    "PB-COM-006": "结算资料清单、提交与补正时限、审核期限、争议项先行确认或逾期处理缺失，或约定审核期超过90日且无合理例外。",
+    "PB-COM-007": "建设工程质量保证金比例超过3%，或未明确缺陷责任期起算、返还期限、扣款证据和保函替代。",
+    "PB-COM-008": "履约或预付款担保的金额、形式、受益条件、有效期、减额及退还节点不明，或允许无违约证据无限期占用担保。",
+    "PB-COM-009": "开工条件与开工通知冲突，工期起算不具备现场、图纸或许可前提，或因非承包方原因延误仍排除顺延与费用补偿。",
+    "PB-COM-010": "质量标准、检验主体、验收程序、整改复验和视为验收条件不明，或以单方内部标准替代双方确认的技术标准。",
+    "PB-COM-011": "口头或无权人员指令可直接形成变更，但计量计价方法、签证权限、提交时限及逾期确认后果缺失。",
+    "PB-COM-012": "索赔通知期明显过短且一逾期即永久失权，未区分持续事件，或排除对方原因造成的工期与合理费用索赔。",
+    "PB-COM-013": "违约责任只约束一方、同类违约计算口径不对等、违约金可无限累计，或守约方核心救济被排除。",
+    "PB-COM-014": "要求一方承担无限责任、间接损失或不可预见损失，责任上限例外范围不清，或对故意和重大过失也不当免责。",
+    "PB-COM-015": "投保主体、险种、保额、免赔额和保费承担不明，或货物/工程风险在交付、验收、所有权转移节点之间发生空档。",
+    "PB-COM-016": "同时约定仲裁与诉讼、仲裁机构不明确、管辖连接点不足，或争议期间无争议部分也可无条件停履。",
+    "PB-COM-017": "把未设期限的审计作为付款或结算生效前提，允许已确认结算无限期重开，或未区分审计调整与合同争议处理。",
+    "PB-COM-018": "合同主体、价款、范围、工期或关键责任与招标文件、投标文件、中标通知书或适用示范文本实质不一致且无合法澄清依据。",
+    "PB-CON-001": "人工费用拨付周期超过1个月，或未约定工资专户、实名制、总包代发和异常欠薪处置。",
+    "PB-CON-002": "把发包人或总包依法应承担的安全职责全部转嫁，安全措施费用和现场协调责任不明，或约定以罚代管并排除法定责任。",
+    "PB-CON-003": "现场移交、地下障碍、地质资料、施工图交付与会审责任不明，且把资料错误或迟延造成的全部工期费用风险交由承包人承担。",
+    "PB-CON-004": "计量周期、计量口径、报量资料、监理或发包人确认期限缺失，或逾期不确认且不说明理由即可无限期阻断进度款。",
+    "PB-CON-005": "竣工验收条件、档案移交、接收证书、缺陷责任期起算与返修响应不明，或实际占用后仍拒绝确认交付节点。",
+    "PB-SUB-001": "分包工程属于禁止分包范围、未经所需同意、分包人资质不匹配，或范围描述可能构成转包、肢解分包或违法再分包。",
+    "PB-SUB-002": "以概括引用方式把未提供的主合同全部义务和风险传导给分包人，未限定知悉范围、冲突顺序及仅与分包工程相关的责任。",
+    "PB-SUB-003": "以业主付款作为向分包人付款的唯一条件且无最长等待期、总包催收义务、证据披露或非分包人原因的兜底支付。",
+    "PB-SUB-004": "人员资格、实名制、考勤、安全培训和撤换程序不明，或要求分包人承担未披露、与其范围无关的全部主合同义务。",
+    "PB-PRO-001": "规格、型号、数量、技术参数、图纸与样品互相冲突且无优先顺序、偏差确认或替代审批机制。",
+    "PB-PRO-002": "所有权与毁损灭失风险在发货、运输、到场、安装或验收节点约定矛盾，或风险在买方可实际控制前即转移。",
+    "PB-PRO-003": "到货检验、性能测试、抽检标准和拒收处置不明，检验期明显不足，或视为验收条款同时排除隐蔽缺陷与质保责任。",
+    "PB-PRO-004": "质保期起算、响应修复时限、备品备件供应年限、价格与停产替代方案缺失，导致设备全寿命期支持不可执行。",
+    "PB-PRO-005": "调价触发、指数公式和证据不明，供应商可单方涨价，或延迟供货责任与买方延期收货责任明显失衡且无上限。",
+}
+
+RULE_PARAPHRASES = {
+    "PB-COM-001": "谁有权代表这家公司签字，证照和授权是否仍有效",
+    "PB-COM-002": "哪些工作算在包干范围内，接口和漏项由谁负责",
+    "PB-COM-003": "总价里面到底含了什么，哪些费用还能另算",
+    "PB-COM-004": "报价含不含税，开什么票，税率变化怎么算",
+    "PB-COM-005": "干完并确认的活最少先付多少，拖款怎么算",
+    "PB-COM-006": "交齐结算资料后多久必须审完，超期怎么办",
+    "PB-COM-007": "尾款最多扣多少作质量担保，什么时候退",
+    "PB-COM-008": "保函开多少、开多久、什么条件下能兑付和退回",
+    "PB-COM-009": "工期从哪一天开始算，场地或图纸晚了能否顺延",
+    "PB-COM-010": "按什么标准验收，谁验，整改后如何复验",
+    "PB-COM-011": "现场让加活后怎样留痕、算价和确认",
+    "PB-COM-012": "发生损失后几天内提要求，连续影响怎样报",
+    "PB-COM-013": "双方迟延或不履约时罚则是否同口径、有无封顶",
+    "PB-COM-014": "赔偿要不要承担间接损失，最高赔到多少",
+    "PB-COM-015": "谁买保险，货物或工程出事的风险何时转移",
+    "PB-COM-016": "出争议去哪里解决，施工期间还能不能停工",
+    "PB-COM-017": "审计没结束能否一直不付款，定案后还能否重开",
+    "PB-COM-018": "合同和招标、投标、中标结果对不上时以哪个为准",
+    "PB-CON-001": "工人工资多久拨一次，专户、实名和代发怎样落地",
+    "PB-CON-002": "现场安全由谁管，安全费和事故责任如何分",
+    "PB-CON-003": "场地、地下情况和施工图有问题时由谁承担",
+    "PB-CON-004": "每月工程量怎样报、谁确认、多久不回算认可",
+    "PB-CON-005": "何时算交工，缺陷期从哪天起，返修多久到场",
+    "PB-SUB-001": "这部分活能不能分出去，是否要同意和对应资质",
+    "PB-SUB-002": "主合同没给分包人看，能否把里面所有责任都压下来",
+    "PB-SUB-003": "业主没付钱时总包能否无限期不付分包款",
+    "PB-SUB-004": "分包人员怎样实名、考勤、培训并承接主合同要求",
+    "PB-PRO-001": "型号参数和数量对不上时按图纸、清单还是样品",
+    "PB-PRO-002": "货在运输或到场损坏算谁的，所有权何时过去",
+    "PB-PRO-003": "到货多久检查，发现不合格怎样拒收和退换",
+    "PB-PRO-004": "保修多久、多久响应、停产后备件还能供几年",
+    "PB-PRO-005": "原材料涨价能否调价，晚交货和晚收货各承担什么",
+}
+
+
 def build_rules():
     rules = []
     for rule_id, name, scope_group, category, severity, decision_class in RULE_SPECS:
-        trigger = f"合同在“{name}”方面缺失、矛盾、明显单方化，或与已登记有效依据不一致。"
-        if rule_id == "PB-COM-005":
-            trigger = "国企建设工程进度款比例低于已完工程价款的80%，或付款条件缺少可验证节点与逾期责任。"
-        elif rule_id == "PB-COM-007":
-            trigger = "建设工程质量保证金比例超过3%，或未明确缺陷责任期、返还期限和保函替代。"
-        elif rule_id == "PB-CON-001":
-            trigger = "人工费用拨付周期超过1个月，或未约定工资专户、实名制和总包代发安排。"
+        trigger = RULE_TRIGGERS[rule_id]
         rules.append(
             {
                 "rule_id": rule_id,
                 "version": "v0.1",
                 "name": name,
                 "scope_group": scope_group,
-                "contract_types": rule_contract_types(scope_group),
+                "contract_types": rule_contract_types(rule_id, scope_group),
                 "review_stances": STANCES,
                 "materials": ALL_MATERIALS,
                 "category": category,
@@ -259,7 +326,7 @@ def build_rules():
                 "approval_role": "法务负责人+业务授权人" if severity == "high" else "合同负责人",
                 "basis_sources": rule_sources(rule_id, scope_group),
                 "evidence_requirements": ["合同原文条款", "适用材料版本", "有效依据来源"],
-                "positive_example": f"条款缺失或显著不利，触发“{name}”审查。",
+                "positive_example": f"例如：{trigger}",
                 "negative_example": f"条款已完整约定“{name}”且与有效依据一致，不触发风险。",
                 "status": "candidate",
             }
@@ -279,7 +346,7 @@ FAMILIES = [
     ("F09", "test", ["施工总承包", "材料设备采购"]),
     ("F10", "test", ["材料设备采购", "专业分包"]),
 ]
-FORMATS = ["docx"] * 8 + ["pdf"] * 6 + ["txt"] * 6
+FORMATS = ["docx", "pdf", "txt"] * 4 + ["docx", "docx", "pdf", "txt"] * 2
 
 
 def contract_text(contract_id: str, contract_type: str, variant_index: int, image_pdf: bool):
@@ -317,25 +384,50 @@ def write_docx(path: Path, text: str):
             document.add_heading(line, level=1)
         else:
             document.add_paragraph(line)
+    table = document.add_table(rows=1, cols=4)
+    table.style = "Table Grid"
+    for cell, value in zip(table.rows[0].cells, ["参数", "合同值", "核验材料", "处置"]):
+        cell.text = value
+    for values in [
+        ["进度款", "见第四条", "付款申请及计量表", "核对比例和付款节点"],
+        ["质保金", "见第五条", "结算书及保函", "核对比例和返还条件"],
+        ["工期", "180日", "开工通知及进度计划", "核对起算和顺延"],
+    ]:
+        cells = table.add_row().cells
+        for cell, value in zip(cells, values):
+            cell.text = value
     document.save(path)
+    entries = []
+    with zipfile.ZipFile(path, "r") as archive:
+        for name in sorted(archive.namelist()):
+            entries.append((name, archive.read(name)))
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        for name, content in entries:
+            info = zipfile.ZipInfo(name, date_time=(2026, 7, 10, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.create_system = 3
+            info.external_attr = 0o600 << 16
+            archive.writestr(info, content, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
 
 
 def write_pdf(path: Path, text: str, image_only: bool):
     if image_only:
-        image_path = path.with_suffix(".png")
-        image = Image.new("RGB", (1240, 1754), "white")
-        draw = ImageDraw.Draw(image)
-        draw.text((90, 100), "CONTRACT SCAN SAMPLE", fill="black")
-        draw.text((90, 170), "IMAGE ONLY - OCR OR HUMAN REVIEW REQUIRED", fill="black")
-        draw.text((90, 240), path.stem, fill="black")
-        image.save(image_path)
-        pdf = canvas.Canvas(str(path), pagesize=(595, 842))
+        image_path = path.with_suffix(".ppm")
+        width, height = 124, 175
+        pixels = bytearray([255] * width * height * 3)
+        for top, bottom, left, right in [(10, 14, 12, 112), (22, 24, 18, 106), (32, 34, 18, 95), (48, 50, 18, 110)]:
+            for y in range(top, bottom):
+                for x in range(left, right):
+                    offset = (y * width + x) * 3
+                    pixels[offset : offset + 3] = b"\x00\x00\x00"
+        image_path.write_bytes(f"P6\n{width} {height}\n255\n".encode("ascii") + pixels)
+        pdf = canvas.Canvas(str(path), pagesize=(595, 842), invariant=1)
         pdf.drawImage(str(image_path), 36, 36, width=523, height=770)
         pdf.save()
         image_path.unlink()
         return
     pdfmetrics.registerFont(UnicodeCIDFont("STSong-Light"))
-    pdf = canvas.Canvas(str(path))
+    pdf = canvas.Canvas(str(path), invariant=1)
     pdf.setFont("STSong-Light", 11)
     y = 800
     for line in text.splitlines():
@@ -373,7 +465,7 @@ def build_contracts():
         for variant, contract_type in enumerate(types, start=1):
             contract_id = f"CTR-{index + 1:03d}"
             file_format = FORMATS[index]
-            image_pdf = file_format == "pdf" and index in {12, 13}
+            image_pdf = file_format == "pdf" and index in {14, 18}
             path = CONTRACT_DIR / f"{contract_id}.{file_format}"
             text = contract_text(contract_id, contract_type, index, image_pdf)
             if file_format == "docx":
@@ -392,6 +484,7 @@ def build_contracts():
                     "split": split,
                     "format": file_format,
                     "is_image_pdf": image_pdf,
+                    "expected_handling": "ocr_or_human_handoff" if image_pdf else "standard_parse",
                     "relative_path": str(path.relative_to(DATASET_DIR)),
                     "sha256": sha256(path),
                     "provenance": "public_template_structure_and_original_constructed_clauses",
@@ -418,37 +511,112 @@ def expanded_difficulties(case_type: str):
     return [name for name, count in DIFFICULTIES[case_type] for _ in range(count)]
 
 
+def case_query(case_id, case_type, difficulty, rule, contract, expected_trigger, related_contract):
+    prefix = f"【{case_id}】"
+    if case_type == "finding":
+        if expected_trigger:
+            fact = f"触发事实：{rule['trigger']}"
+        elif difficulty == "ocr_noise":
+            fact = "不触发事实：材料仅为无法可靠读取的图像型扫描件；不得猜测条款，应转OCR或人工复核。"
+        else:
+            fact = f"不触发事实：{rule['negative_example']}"
+        task = f"{fact} 请判断是否应生成“{rule['name']}”finding，并标注风险等级与人工复核要求。"
+    elif case_type == "contract_evidence":
+        task = f"请定位并核验与“{rule['name']}”有关的合同证据；不能定位时不得臆造页码或条款。"
+    elif difficulty == "no_answer":
+        task = f"问题要求给出某省企业内部关于“{rule['name']}”的专属阈值，但冻结全国来源没有该答案；请判断是否应拒答。"
+    else:
+        task = f"请从已登记全国官方来源核验“{rule['name']}”的适用依据、效力与必要证据。"
+
+    if difficulty == "paraphrase":
+        task += f" 用户用语为“{RULE_PARAPHRASES[rule['rule_id']]}”，需先归一化概念再判断。"
+    elif difficulty == "multi_condition":
+        task += " 同时核对触发条件、例外条件、审查立场和材料版本，任一条件不明均转人工。"
+    elif difficulty == "cross_document":
+        task += f" 还须与同项目家族合同 {related_contract['contract_id']} 交叉核对主体、金额、范围和工期。"
+    elif difficulty == "table":
+        task += " 关键事实位于DOCX的“价格与付款参数表”，须引用具体表格行，不能只引用正文标题。"
+    elif difficulty == "ocr_noise":
+        task += " 当前文件是图像型PDF；预期处置为OCR或人工转交，不得伪造识别成功。"
+    return f"{prefix}{task} 当前合同：{contract['contract_id']}；审查对象：{contract['contract_type']}。"
+
+
 def build_cases(rules, contracts):
     contracts_by_split = defaultdict(list)
+    contracts_by_family = defaultdict(list)
     for contract in contracts:
         contracts_by_split[contract["split"]].append(contract)
+        contracts_by_family[contract["family_id"]].append(contract)
     cases = []
     occurrence = Counter()
     global_index = 0
     for case_type, count in TYPE_COUNTS.items():
         difficulties = expanded_difficulties(case_type)
         for local_index in range(count):
-            rule = rules[global_index % len(rules)]
+            split = SPLIT_COUNTS_BY_TYPE[case_type][local_index]
+            difficulty = difficulties[local_index]
+            contract_pool = contracts_by_split[split]
+            if difficulty == "table":
+                contract_pool = [contract for contract in contract_pool if contract["format"] == "docx"]
+            elif difficulty == "ocr_noise":
+                contract_pool = [contract for contract in contract_pool if contract["is_image_pdf"]]
+            eligible_rules = [
+                candidate_rule
+                for candidate_rule in rules
+                if any(contract["contract_type"] in candidate_rule["contract_types"] for contract in contract_pool)
+            ]
+            if difficulty == "table":
+                eligible_rules = [
+                    candidate_rule
+                    for candidate_rule in eligible_rules
+                    if candidate_rule["rule_id"] in {"PB-COM-003", "PB-COM-005", "PB-COM-007", "PB-COM-009", "PB-CON-004", "PB-PRO-001"}
+                ]
+            elif difficulty == "cross_document":
+                eligible_rules = [
+                    candidate_rule
+                    for candidate_rule in eligible_rules
+                    if candidate_rule["rule_id"] in {"PB-COM-001", "PB-COM-002", "PB-COM-003", "PB-COM-009", "PB-COM-018"}
+                ]
+            preferred_rule = rules[global_index % len(rules)]
+            rule = preferred_rule if preferred_rule in eligible_rules else eligible_rules[global_index % len(eligible_rules)]
+            eligible_contracts = [
+                contract for contract in contract_pool if contract["contract_type"] in rule["contract_types"]
+            ]
+            contract = eligible_contracts[local_index % len(eligible_contracts)]
+            related_contract = None
+            if difficulty == "cross_document":
+                related_contract = next(
+                    sibling
+                    for sibling in contracts_by_family[contract["family_id"]]
+                    if sibling["contract_id"] != contract["contract_id"]
+                )
             occurrence[rule["rule_id"]] += 1
             occurrence_number = occurrence[rule["rule_id"]]
             coverage_role = "positive" if occurrence_number == 1 else "negative" if occurrence_number == 2 else "support"
-            split = SPLIT_COUNTS_BY_TYPE[case_type][local_index]
-            contract = contracts_by_split[split][local_index % len(contracts_by_split[split])]
-            difficulty = difficulties[local_index]
             expected_trigger = None
             if case_type == "finding":
                 expected_trigger = local_index < 40
             no_answer = case_type == "knowledge" and difficulty == "no_answer"
+            case_id = f"CASE-{global_index + 1:04d}"
             cases.append(
                 {
-                    "case_id": f"CASE-{global_index + 1:04d}",
+                    "case_id": case_id,
                     "dataset_id": "contract-review-golden",
                     "dataset_version": "golden-v0.1-candidate",
                     "split": split,
                     "case_type": case_type,
-                    "query_text": f"核验“{rule['name']}”在{contract['contract_type']}中的证据、依据与是否触发。",
+                    "query_text": case_query(
+                        case_id,
+                        case_type,
+                        difficulty,
+                        rule,
+                        contract,
+                        expected_trigger,
+                        related_contract,
+                    ),
                     "query_variant_type": difficulty,
                     "contract_id": contract["contract_id"],
+                    "related_contract_id": related_contract["contract_id"] if related_contract else None,
                     "contract_type": contract["contract_type"],
                     "review_stance": STANCES[(global_index // len(rules)) % 2],
                     "jurisdiction": "中国大陆-全国",
@@ -468,6 +636,7 @@ def build_cases(rules, contracts):
                     "no_answer": no_answer,
                     "expected_trigger": expected_trigger,
                     "coverage_role": coverage_role,
+                    "coverage_roles": [coverage_role],
                 }
             )
             global_index += 1
@@ -475,30 +644,63 @@ def build_cases(rules, contracts):
     for case in cases:
         coverage[case["rule_id"]].add(case["coverage_role"])
     for rule in rules:
-        candidates = [case for case in cases if case["rule_id"] == rule["rule_id"] and case["difficulty"] != "easy" and case["coverage_role"] == "support"]
+        candidates = [
+            case
+            for case in cases
+            if case["rule_id"] == rule["rule_id"] and case["difficulty"] != "easy"
+        ]
         if candidates:
-            candidates[0]["coverage_role"] = "difficult"
+            candidates[0]["coverage_roles"].append("difficult")
+            if candidates[0]["coverage_role"] == "support":
+                candidates[0]["coverage_role"] = "difficult"
     return cases
 
 
 def build_calibration(rules, contracts):
     dev_contracts = [contract for contract in contracts if contract["split"] == "dev"]
+    contracts_by_family = defaultdict(list)
+    for contract in dev_contracts:
+        contracts_by_family[contract["family_id"]].append(contract)
     rows = []
     for index in range(20):
         rule = rules[index]
-        contract = dev_contracts[index % len(dev_contracts)]
+        difficulty = ["easy", "paraphrase", "multi_condition", "cross_document", "table"][index % 5]
+        eligible_contracts = [
+            contract for contract in dev_contracts if contract["contract_type"] in rule["contract_types"]
+        ]
+        if difficulty == "table":
+            eligible_contracts = [contract for contract in eligible_contracts if contract["format"] == "docx"]
+        contract = eligible_contracts[index % len(eligible_contracts)]
+        related_contract = None
+        if difficulty == "cross_document":
+            related_contract = next(
+                sibling
+                for sibling in contracts_by_family[contract["family_id"]]
+                if sibling["contract_id"] != contract["contract_id"]
+            )
+        case_id = f"CAL-{index + 1:03d}"
         rows.append(
             {
-                "case_id": f"CAL-{index + 1:03d}",
+                "case_id": case_id,
                 "dataset_version": "golden-v0.0-calibration",
                 "split": "calibration",
                 "case_type": ["knowledge", "contract_evidence", "finding"][index % 3],
                 "contract_id": contract["contract_id"],
+                "related_contract_id": related_contract["contract_id"] if related_contract else None,
                 "contract_type": contract["contract_type"],
                 "review_stance": STANCES[index % 2],
                 "rule_id": rule["rule_id"],
-                "difficulty": ["easy", "paraphrase", "multi_condition", "cross_document", "table"][index % 5],
-                "question": f"共同讨论“{rule['name']}”的等级、相关性、证据范围和人工转交条件。",
+                "difficulty": difficulty,
+                "candidate_source_ids": rule["basis_sources"],
+                "query_text": case_query(
+                    case_id,
+                    ["knowledge", "contract_evidence", "finding"][index % 3],
+                    difficulty,
+                    rule,
+                    contract,
+                    index % 2 == 0,
+                    related_contract,
+                ),
                 "annotation_status": "calibration_pending",
                 "guideline_version": "guideline-v0.1-candidate",
                 "provenance": "expert_constructed",

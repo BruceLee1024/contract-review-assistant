@@ -1,0 +1,344 @@
+{
+  "contracts": [
+    {
+      "contract_id": "CTR-001",
+      "family_id": "F01",
+      "variant": 1,
+      "contract_type": "施工总承包",
+      "review_stances": [
+        "甲方审查",
+        "乙方审查"
+      ],
+      "split": "dev",
+      "format": "docx",
+      "is_image_pdf": false,
+      "expected_handling": "standard_parse",
+      "relative_path": "contracts/CTR-001.docx",
+      "sha256": "075814e51c7e4eed809a6e9af0a5f0dc2767f225c5b4a2aef45532727df98705",
+      "provenance": "public_template_structure_and_original_constructed_clauses"
+    },
+    {
+      "contract_id": "CTR-002",
+      "family_id": "F01",
+      "variant": 2,
+      "contract_type": "专业分包",
+      "review_stances": [
+        "甲方审查",
+        "乙方审查"
+      ],
+      "split": "dev",
+      "format": "pdf",
+      "is_image_pdf": false,
+      "expected_handling": "standard_parse",
+      "relative_path": "contracts/CTR-002.pdf",
+      "sha256": "24b360aa6ed9ad776fd5559164f1aa246cc51c0227c426901061a22081981a08",
+      "provenance": "public_template_structure_and_original_constructed_clauses"
+    },
+    {
+      "contract_id": "CTR-003",
+      "family_id": "F02",
+      "variant": 1,
+      "contract_type": "施工总承包",
+      "review_stances": [
+        "甲方审查",
+        "乙方审查"
+      ],
+      "split": "dev",
+      "format": "txt",
+      "is_image_pdf": false,
+      "expected_handling": "standard_parse",
+      "relative_path": "contracts/CTR-003.txt",
+      "sha256": "d381f5596950f470c9a894072652cba7b96a824c21f526c7eec736a1ff1b394f",
+      "provenance": "public_template_structure_and_original_constructed_clauses"
+    },
+    {
+      "contract_id": "CTR-004",
+      "family_id": "F02",
+      "variant": 2,
+      "contract_type": "材料设备采购",
+      "review_stances": [
+        "甲方审查",
+        "乙方审查"
+      ],
+      "split": "dev",
+      "format": "docx",
+      "is_image_pdf": false,
+      "expected_handling": "standard_parse",
+      "relative_path": "contracts/CTR-004.docx",
+      "sha256": "59b0f987f6772f60b051717509e3c53cb250b1291839703356403db04b581707",
+      "provenance": "public_template_structure_and_original_constructed_clauses"
+    },
+    {
+      "contract_id": "CTR-005",
+      "family_id": "F03",
+      "variant": 1,
+      "contract_type": "施工总承包",
+      "review_stances": [
+        "甲方审查",
+        "乙方审查"
+      ],
+      "split": "dev",
+      "format": "pdf",
+      "is_image_pdf": false,
+      "expected_handling": "standard_parse",
+      "relative_path": "contracts/CTR-005.pdf",
+      "sha256": "e7b92f25ae491d53fde0576af08907a51496d5a40b20a63978fde3624c04fbc5",
+      "provenance": "public_template_structure_and_original_constructed_clauses"
+    },
+    {
+      "contract_id": "CTR-006",
+      "family_id": "F03",
+      "variant": 2,
+      "contract_type": "施工总承包",
+      "review_stances": [
+        "甲方审查",
+        "乙方审查"
+      ],
+      "split": "dev",
+      "format": "txt",
+      "is_image_pdf": false,
+      "expected_handling": "standard_parse",
+      "relative_path": "contracts/CTR-006.txt",
+      "sha256": "0b3c579d57d3e1786f4adfc32c9f3eba6662f7e7ee290c2a63c7d645236bd0e0",
+      "provenance": "public_template_structure_and_original_constructed_clauses"
+    },
+    {
+      "contract_id": "CTR-007",
+      "family_id": "F04",
+      "variant": 1,
+      "contract_type": "专业分包",
+      "review_stances": [
+        "甲方审查",
+        "乙方审查"
+      ],
+      "split": "dev",
+      "format": "docx",
+      "is_image_pdf": false,
+      "expected_handling": "standard_parse",
+      "relative_path": "contracts/CTR-007.docx",
+      "sha256": "cd4f83b6b4a6173b565debe895f49109ca524900f1ddd352565380556b8860aa",
+      "provenance": "public_template_structure_and_original_constructed_clauses"
+    },
+    {
+      "contract_id": "CTR-008",
+      "family_id": "F04",
+      "variant": 2,
+      "contract_type": "材料设备采购",
+      "review_stances": [
+        "甲方审查",
+        "乙方审查"
+      ],
+      "split": "dev",
+      "format": "pdf",
+      "is_image_pdf": false,
+      "expected_handling": "standard_parse",
+      "relative_path": "contracts/CTR-008.pdf",
+      "sha256": "7635260a451ea338b851f0bd4cdcb6a3fcb33623dc5aae41e53c89af4c3c5549",
+      "provenance": "public_template_structure_and_original_constructed_clauses"
+    },
+    {
+      "contract_id": "CTR-009",
+      "family_id": "F05",
+      "variant": 1,
+      "contract_type": "施工总承包",
+      "review_stances": [
+        "甲方审查",
+        "乙方审查"
+      ],
+      "split": "dev",
+      "format": "txt",
+      "is_image_pdf": false,
+      "expected_handling": "standard_parse",
+      "relative_path": "contracts/CTR-009.txt",
+      "sha256": "e4da083195ee71094ea03d1896b6e0c02a8dce81d48b39957478ce6ed903b55d",
+      "provenance": "public_template_structure_and_original_constructed_clauses"
+    },
+    {
+      "contract_id": "CTR-010",
+      "family_id": "F05",
+      "variant": 2,
+      "contract_type": "专业分包",
+      "review_stances": [
+        "甲方审查",
+        "乙方审查"
+      ],
+      "split": "dev",
+      "format": "docx",
+      "is_image_pdf": false,
+      "expected_handling": "standard_parse",
+      "relative_path": "contracts/CTR-010.docx",
+      "sha256": "5003e478b31f515e067ad903c2e86785b55e74ed3f582561c4077a6e4db1afa8",
+      "provenance": "public_template_structure_and_original_constructed_clauses"
+    },
+    {
+      "contract_id": "CTR-011",
+      "family_id": "F06",
+      "variant": 1,
+      "contract_type": "材料设备采购",
+      "review_stances": [
+        "甲方审查",
+        "乙方审查"
+      ],
+      "split": "dev",
+      "format": "pdf",
+      "is_image_pdf": false,
+      "expected_handling": "standard_parse",
+      "relative_path": "contracts/CTR-011.pdf",
+      "sha256": "60f486708eccf8b17c9917eb03d9f99ad4e4897870aa616df74eb4f48b1a77a6",
+      "provenance": "public_template_structure_and_original_constructed_clauses"
+    },
+    {
+      "contract_id": "CTR-012",
+      "family_id": "F06",
+      "variant": 2,
+      "contract_type": "施工总承包",
+      "review_stances": [
+        "甲方审查",
+        "乙方审查"
+      ],
+      "split": "dev",
+      "format": "txt",
+      "is_image_pdf": false,
+      "expected_handling": "standard_parse",
+      "relative_path": "contracts/CTR-012.txt",
+      "sha256": "483bf0a9a56ebd451e6cc2eb27e17732c7def639cbdd56f55c67c2b833bc1c99",
+      "provenance": "public_template_structure_and_original_constructed_clauses"
+    },
+    {
+      "contract_id": "CTR-013",
+      "family_id": "F07",
+      "variant": 1,
+      "contract_type": "施工总承包",
+      "review_stances": [
+        "甲方审查",
+        "乙方审查"
+      ],
+      "split": "validation",
+      "format": "docx",
+      "is_image_pdf": false,
+      "expected_handling": "standard_parse",
+      "relative_path": "contracts/CTR-013.docx",
+      "sha256": "9b1cea188c316a2ee425a4357e39c5c34d16cc75364a85aa12ae237b05f18268",
+      "provenance": "public_template_structure_and_original_constructed_clauses"
+    },
+    {
+      "contract_id": "CTR-014",
+      "family_id": "F07",
+      "variant": 2,
+      "contract_type": "专业分包",
+      "review_stances": [
+        "甲方审查",
+        "乙方审查"
+      ],
+      "split": "validation",
+      "format": "docx",
+      "is_image_pdf": false,
+      "expected_handling": "standard_parse",
+      "relative_path": "contracts/CTR-014.docx",
+      "sha256": "15508094098d71c6eae0d8d23b66feb07be5e7d0899f819bfc0c7b184049354a",
+      "provenance": "public_template_structure_and_original_constructed_clauses"
+    },
+    {
+      "contract_id": "CTR-015",
+      "family_id": "F08",
+      "variant": 1,
+      "contract_type": "材料设备采购",
+      "review_stances": [
+        "甲方审查",
+        "乙方审查"
+      ],
+      "split": "validation",
+      "format": "pdf",
+      "is_image_pdf": true,
+      "expected_handling": "ocr_or_human_handoff",
+      "relative_path": "contracts/CTR-015.pdf",
+      "sha256": "11478736c1e47e2b779d4042f0d5b369d0084a14dd5c5ce1214e192b57e0144b",
+      "provenance": "public_template_structure_and_original_constructed_clauses"
+    },
+    {
+      "contract_id": "CTR-016",
+      "family_id": "F08",
+      "variant": 2,
+      "contract_type": "专业分包",
+      "review_stances": [
+        "甲方审查",
+        "乙方审查"
+      ],
+      "split": "validation",
+      "format": "txt",
+      "is_image_pdf": false,
+      "expected_handling": "standard_parse",
+      "relative_path": "contracts/CTR-016.txt",
+      "sha256": "38f3e445277230066b362030b4740f816908b0e25d8f4893773bb7f44c289643",
+      "provenance": "public_template_structure_and_original_constructed_clauses"
+    },
+    {
+      "contract_id": "CTR-017",
+      "family_id": "F09",
+      "variant": 1,
+      "contract_type": "施工总承包",
+      "review_stances": [
+        "甲方审查",
+        "乙方审查"
+      ],
+      "split": "test",
+      "format": "docx",
+      "is_image_pdf": false,
+      "expected_handling": "standard_parse",
+      "relative_path": "contracts/CTR-017.docx",
+      "sha256": "1b252f80b3b93f11204eef2ee1a615ea65f9308401474880e1173ff2a361dabb",
+      "provenance": "public_template_structure_and_original_constructed_clauses"
+    },
+    {
+      "contract_id": "CTR-018",
+      "family_id": "F09",
+      "variant": 2,
+      "contract_type": "材料设备采购",
+      "review_stances": [
+        "甲方审查",
+        "乙方审查"
+      ],
+      "split": "test",
+      "format": "docx",
+      "is_image_pdf": false,
+      "expected_handling": "standard_parse",
+      "relative_path": "contracts/CTR-018.docx",
+      "sha256": "44bb7a69d495e0eabea9045a07eef02ddac5cc96cb8479b5983eb5ae6b1aa5f0",
+      "provenance": "public_template_structure_and_original_constructed_clauses"
+    },
+    {
+      "contract_id": "CTR-019",
+      "family_id": "F10",
+      "variant": 1,
+      "contract_type": "材料设备采购",
+      "review_stances": [
+        "甲方审查",
+        "乙方审查"
+      ],
+      "split": "test",
+      "format": "pdf",
+      "is_image_pdf": true,
+      "expected_handling": "ocr_or_human_handoff",
+      "relative_path": "contracts/CTR-019.pdf",
+      "sha256": "fbb371ad4cb491dcdba8e5406117382a5b755915c156e8102d57b75f9eeb2906",
+      "provenance": "public_template_structure_and_original_constructed_clauses"
+    },
+    {
+      "contract_id": "CTR-020",
+      "family_id": "F10",
+      "variant": 2,
+      "contract_type": "专业分包",
+      "review_stances": [
+        "甲方审查",
+        "乙方审查"
+      ],
+      "split": "test",
+      "format": "txt",
+      "is_image_pdf": false,
+      "expected_handling": "standard_parse",
+      "relative_path": "contracts/CTR-020.txt",
+      "sha256": "2b8a1b6b3f61fa9c85feb1f3192789a57f8cb650a4af6089e1a118b54835d69f",
+      "provenance": "public_template_structure_and_original_constructed_clauses"
+    }
+  ]
+}

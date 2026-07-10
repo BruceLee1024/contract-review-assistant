@@ -52,9 +52,9 @@
       "applicable_contract_types": [
         "施工总承包"
       ],
-      "url": "https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2025/art_9e68efb0f9064752bcdf79df20767be5.html",
-      "content_sha256": null,
-      "retrieval_status": "official_page_references_current_model_text"
+      "url": "https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8",
+      "content_sha256": "48d8e0a8836350a51b22a69f7f4154e9263dc84c91f0d57b7b0b9fc3fe9f25c6",
+      "retrieval_status": "downloaded_from_official_model_contract_library_and_hashed"
     },
     {
       "source_id": "SRC-GF-SUBCONTRACT",
@@ -62,15 +62,15 @@
       "issuer": "原建设部、原工商总局",
       "document_no": "GF-2003-0213",
       "version": "2003",
-      "effective_from": "2003-01-01",
+      "effective_from": "2003-08-13",
       "effective_to": null,
       "status": "effective_reference",
       "applicable_contract_types": [
         "专业分包"
       ],
-      "url": "https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2025/art_9e68efb0f9064752bcdf79df20767be5.html",
-      "content_sha256": null,
-      "retrieval_status": "official_page_references_current_model_text"
+      "url": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=10584",
+      "content_sha256": "041c7324eb148fa34045e6421e79ce77f867dd3a3305358385e855a3a044afce",
+      "retrieval_status": "downloaded_from_official_policy_database_and_hashed"
     },
     {
       "source_id": "SRC-NDRC-PROCUREMENT",

@@ -1,0 +1,39 @@
+{
+  "dataset_version": "golden-v0.1-candidate",
+  "status": "candidate",
+  "guideline_version": "guideline-v0.1-candidate",
+  "playbook_version": "playbook-v0.1-candidate",
+  "source_snapshot_date": "2026-07-10",
+  "git_commit": null,
+  "contract_count": 20,
+  "case_count": 200,
+  "split_counts": {
+    "dev": 120,
+    "validation": 40,
+    "test": 40
+  },
+  "case_type_counts": {
+    "knowledge": 70,
+    "contract_evidence": 70,
+    "finding": 60
+  },
+  "difficulty_counts": {
+    "no_answer": 14,
+    "easy": 60,
+    "paraphrase": 40,
+    "multi_condition": 30,
+    "cross_document": 25,
+    "table": 20,
+    "ocr_noise": 11
+  },
+  "expert_annotation_status": "awaiting_double_blind_annotation",
+  "annotator_role_ids": [
+    "annotator_a",
+    "annotator_b"
+  ],
+  "adjudicator_role_id": "adjudicator_c",
+  "kappa": null,
+  "weighted_kappa": null,
+  "evidence_iou": null,
+  "content_hash": "cfbe409e2b2c6378d9cd0f4e8f8bbedc2c1a4bc5bb1ff656ff3a7fef2e2c8753"
+}
