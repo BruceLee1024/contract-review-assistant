@@ -17,8 +17,8 @@
       "role_id": "CALIBRATION_PANEL",
       "case_count": 20,
       "status": "blank_template",
-      "sha256": "c10ab5b581d464fac6a11279a61143f129523b0c44be8080d593e7ad1bf8d22c",
-      "size_bytes": 14516,
+      "sha256": "c5bbe489438dcbf522dc91b1440ec0534d83c902e25d37d8eab16aad4d1ed1d9",
+      "size_bytes": 14628,
       "sheets": ["Instructions", "Case Queue", "Source Index", "Label Dictionary"]
     },
     {
@@ -26,8 +26,8 @@
       "role_id": "ANNOTATOR_A",
       "case_count": 200,
       "status": "blank_template",
-      "sha256": "bde9783ba57b2acd4c6430dfca0a9a14144f50dfe29c9df94204684ed2c9ed66",
-      "size_bytes": 38628,
+      "sha256": "dd9ca4cdf91bb7d06d794991a76578f004e17fcb446a87319606ea2967a8c023",
+      "size_bytes": 38734,
       "sheets": ["Instructions", "Case Queue", "Source Index", "Label Dictionary"]
     },
     {
@@ -35,8 +35,8 @@
       "role_id": "ANNOTATOR_B",
       "case_count": 200,
       "status": "blank_template",
-      "sha256": "3fd84812f66595d0456f1599ef0d63c08898b4231ff6933d9a25d0513fe60625",
-      "size_bytes": 38506,
+      "sha256": "b6381269d4b9dd7bafe120161f742bafabf4efe6196f4c3602a225267e59368d",
+      "size_bytes": 38618,
       "sheets": ["Instructions", "Case Queue", "Source Index", "Label Dictionary"]
     },
     {
@@ -44,8 +44,8 @@
       "role_id": "ADJUDICATOR_C",
       "case_count": 0,
       "status": "waiting_for_ab_disagreements",
-      "sha256": "26b576bbe2fff98f55940164f88ac6eef706572528f121faa7f8863cfb0301d0",
-      "size_bytes": 13154,
+      "sha256": "146231c29c7ae116bf44f5930db095e9ecd8eb0cfcae7e2cb8eb9040bfe9409a",
+      "size_bytes": 13266,
       "sheets": ["Instructions", "Adjudication Queue", "Source Index", "Label Dictionary"]
     },
     {
@@ -53,8 +53,8 @@
       "role_id": "DATASET_STEWARD",
       "case_count": 200,
       "status": "candidate_not_frozen",
-      "sha256": "c663d8d1a59484160fc23498298d97881041784829ed453b1219856c8bcb5cea",
-      "size_bytes": 5428,
+      "sha256": "ef6f91edcdd52d9458de0ad9e03612524a3841466e391f7748e35799f2bcc97e",
+      "size_bytes": 5426,
       "sheets": ["Status", "File Inventory"]
     }
   ]

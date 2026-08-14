@@ -34,9 +34,10 @@ SOURCES = [
         "effective_to": None,
         "status": "effective",
         "applicable_contract_types": CONTRACT_TYPES,
-        "url": "https://wb.flk.npc.gov.cn/flfg/PDF/bd53dd912c1048f2aecbaa229238334b.pdf",
-        "content_sha256": None,
-        "retrieval_status": "official_url_verified_tls_certificate_expired_for_cli_download",
+        "url": "https://flk.npc.gov.cn/detail?fileId=&id=ff808081729d1efe01729d50b5c500bf&type=",
+        "canonical_download_url": "https://wb.flk.npc.gov.cn/flfg/PDF/bd53dd912c1048f2aecbaa229238334b.pdf",
+        "content_sha256": "2d57bb9b53bc988676edc3fb18ae4b01dcaac405eef612b722eaf65802ee59e8",
+        "retrieval_status": "official_metadata_page_downloaded_and_hashed;canonical_pdf_tls_expired_for_cli",
     },
     {
         "source_id": "SRC-TENDER-REGULATION",
@@ -161,8 +162,8 @@ SOURCES = [
         "status": "draft_forbidden_as_effective_basis",
         "applicable_contract_types": ["施工总承包", "专业分包"],
         "url": "https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2025/art_9e68efb0f9064752bcdf79df20767be5.html",
-        "content_sha256": None,
-        "retrieval_status": "official_url_verified_empty_reply_for_cli_download",
+        "content_sha256": "61b2d6f5c0659afa8ff9610b5a847050b37517e8d42553352e2d6417a4592e27",
+        "retrieval_status": "downloaded_with_browser_user_agent_and_hashed;forbidden_as_effective_basis",
     },
 ]
 

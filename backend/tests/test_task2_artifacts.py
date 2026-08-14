@@ -185,6 +185,7 @@ def test_source_and_annotation_manifests_preserve_the_human_checkpoint():
     sources = json.loads((DATASET_DIR / "sources-manifest.json").read_text(encoding="utf-8"))["sources"]
     draft = next(source for source in sources if source["source_id"] == "SRC-2025-DRAFTS-FORBIDDEN")
     assert draft["status"] == "draft_forbidden_as_effective_basis"
+    assert all(len(source["content_sha256"]) == 64 for source in sources)
 
     annotation_pack = json.loads(
         (DATASET_DIR / "annotation-pack-manifest.json").read_text(encoding="utf-8")
